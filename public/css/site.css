@@ -30,3 +30,63 @@
 
 /* Cartes sans vignette : le corps reprend la marge haute de la vignette d'origine */
 .card--project .card__body:first-child { padding-top: 1.6rem; }
+
+/* ==========================================================================
+   Fond du site (CSS uniquement, aucune image) — charte bleu nuit / orange
+   ========================================================================== */
+
+/* Fond général : halos doux et trame de points, fixés derrière le contenu */
+body { background: #eef2fa; }
+body::before {
+  content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(900px 600px at 105% -5%, rgba(238, 114, 23, .22), transparent 60%),
+    radial-gradient(800px 700px at -10% 40%, rgba(15, 30, 61, .16), transparent 60%),
+    radial-gradient(700px 500px at 90% 105%, rgba(238, 114, 23, .10), transparent 60%),
+    radial-gradient(rgba(15, 30, 61, .16) 1.2px, transparent 1.6px) 0 0 / 22px 22px,
+    linear-gradient(175deg, #f4f7fd 0%, #e7eef9 55%, #edf2fb 100%);
+}
+/* Les sections claires laissent transparaître le fond */
+.section--alt { background: rgba(232, 237, 247, .72); }
+.breadcrumb { background: rgba(242, 244, 248, .85); }
+
+/* Accueil : bandeau d'ouverture plus marqué */
+.hero--home {
+  background:
+    radial-gradient(520px 520px at 88% 18%, rgba(238, 114, 23, .22), transparent 65%),
+    radial-gradient(620px 480px at 8% 92%, rgba(15, 30, 61, .14), transparent 65%),
+    linear-gradient(rgba(15, 30, 61, .05) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, rgba(15, 30, 61, .05) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(160deg, #ffffff 0%, #eef2fa 100%);
+}
+.hero--home::before, .hero--home::after {
+  content: ""; position: absolute; border-radius: 50%; pointer-events: none;
+}
+.hero--home::before { width: 420px; height: 420px; right: -120px; top: -140px; border: 2px solid rgba(238, 114, 23, .25); box-shadow: 0 0 0 40px rgba(238, 114, 23, .05), 0 0 0 80px rgba(238, 114, 23, .03); }
+.hero--home::after { width: 260px; height: 260px; left: -90px; bottom: -110px; border: 2px solid rgba(15, 30, 61, .14); box-shadow: 0 0 0 30px rgba(15, 30, 61, .04); }
+.hero--home > .container { position: relative; z-index: 1; }
+
+/* Bandeaux bleu nuit : quadrillage léger et halo orange */
+.hero--page, .section--navy, .svc-manifeste, .pc-hero, .footer {
+  background:
+    radial-gradient(700px 420px at 92% 0%, rgba(238, 114, 23, .20), transparent 62%),
+    radial-gradient(600px 400px at 0% 100%, rgba(37, 56, 106, .55), transparent 65%),
+    linear-gradient(rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, rgba(255, 255, 255, .035) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(155deg, #13244a 0%, var(--navy) 55%, #0b1630 100%);
+}
+.footer { background-attachment: scroll; }
+
+/* Pages services : halo à la couleur du service */
+.svc-hero {
+  background:
+    radial-gradient(640px 420px at 92% 10%, color-mix(in srgb, var(--accent, var(--or)) 22%, transparent), transparent 65%),
+    radial-gradient(rgba(15, 30, 61, .08) 1px, transparent 1.2px) 0 0 / 22px 22px;
+}
+.service-page--sombre .svc-hero { background: radial-gradient(640px 420px at 92% 10%, rgba(238, 114, 23, .22), transparent 65%), linear-gradient(155deg, #1a1a1a, #0b0b0b); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero--home::before { animation: fondFlotte 14s ease-in-out infinite alternate; }
+  .hero--home::after { animation: fondFlotte 18s ease-in-out infinite alternate-reverse; }
+}
+@keyframes fondFlotte { from { transform: translate(0, 0); } to { transform: translate(-24px, 18px); } }
