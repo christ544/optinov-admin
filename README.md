@@ -17,14 +17,14 @@ Compte de démonstration : admin@optinov.ci / Optinov2025!  (à changer avant to
 
 ## Site public (http://localhost:8000/)
 Reconstruction du site vitrine OPTINOV : les textes reprennent mot pour mot ceux du site d'origine,
-sans les emplacements d'images (seul le logo est conservé).
+avec le même design, sans images ni cadres d'images (seul le logo est conservé).
 - Pages fixes : accueil, à propos, services (5), solutions, PROS.CARDS, contact, FAQ, mentions légales,
   politique de confidentialité (vues `resources/views/site/pages`).
 - Lues dans la base : réalisations publiées (REALISATION, CLIENT, PORTER, PRESTATION, DECRIRE, ETAPE),
   articles publiés et catégories du blog (ARTICLE, CATEGORIE), clients de la page d'accueil.
 - Formulaires (POST /formulaires/{type}) : contact, rappel-rapide, rappel, devis-service, devis-flotte
   -> table MESSAGE (avec son SUJET) ; newsletter -> table ABONNE. Tout arrive dans l'espace d'administration.
-- Style et interactions : `public/css/site.css`, `public/js/site.js` (sans dépendance).
+- Design : feuille de style et polices d'origine (`public/css/optinov.css`, `public/fonts`), compléments dans `public/css/site.css`, interactions dans `public/js/site.js` (sans dépendance).
 
 ## Anciens points d'entrée (toujours actifs)
 - POST /api/contact     : nom, email, tel, sujet (id), message  -> table message

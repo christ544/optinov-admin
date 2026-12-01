@@ -1,8 +1,6 @@
 /* OPTINOV — interactions du site public (sans dépendance) */
 (function () {
   'use strict';
-  var doc = document.documentElement;
-  doc.classList.add('js');
   var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
   var suivre = function (evt, data) { window.dataLayer = window.dataLayer || []; data = data || {}; data.event = evt; window.dataLayer.push(data); };
 
@@ -38,13 +36,24 @@
   }
 
   /* ---------- Accordéons (FAQ) ---------- */
-  $$('.accordion__btn').forEach(function (btn) {
-    btn.addEventListener('click', function () {
-      var ouvert = btn.getAttribute('aria-expanded') === 'true';
-      btn.setAttribute('aria-expanded', String(!ouvert));
-      btn.closest('.accordion__item').classList.toggle('ouvert', !ouvert);
+  // Une seule réponse ouverte à la fois par bloc, comme sur le site d'origine.
+  $$('.accordion').forEach(function (acc) {
+    var boutons = $$('.accordion__btn', acc);
+    boutons.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var ouvrir = btn.getAttribute('aria-expanded') !== 'true';
+        boutons.forEach(function (b) {
+          var actif = ouvrir && b === btn;
+          b.setAttribute('aria-expanded', String(actif));
+          var panneau = document.getElementById(b.getAttribute('aria-controls'));
+          if (panneau) { if (actif) panneau.setAttribute('data-open', ''); else panneau.removeAttribute('data-open'); }
+        });
+      });
     });
   });
+
+  /* ---------- Barre d'action fixe (mobile, PROS.CARDS) ---------- */
+  if (document.querySelector('.sticky-cta')) document.body.classList.add('has-sticky-cta');
 
   /* ---------- Méthode V.I.S.I.O.N. : frise interactive ---------- */
   $$('.vision').forEach(function (bloc) {
@@ -100,11 +109,11 @@
   var aReveler = $$('[data-reveal]');
   if ('IntersectionObserver' in window) {
     var obs = new IntersectionObserver(function (entrees) {
-      entrees.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('est-visible'); obs.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.05 });
+      entrees.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-in'); obs.unobserve(e.target); } });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     aReveler.forEach(function (el) { obs.observe(el); });
   } else {
-    aReveler.forEach(function (el) { el.classList.add('est-visible'); });
+    aReveler.forEach(function (el) { el.classList.add('is-in'); });
   }
 
   /* ---------- Filtre des fonctionnalités PROS.CARDS ---------- */
@@ -139,21 +148,25 @@
       var v = { version: 1, date: new Date().toISOString(), necessaires: true, audience: !!choix.audience, marketing: !!choix.marketing };
       try { localStorage.setItem(CLE, JSON.stringify(v)); } catch (e) { /* stockage indisponible */ }
       suivre('consentement_cookies', { mesure_audience: v.audience ? 'granted' : 'denied', marketing: v.marketing ? 'granted' : 'denied' });
-      bandeau.hidden = true; prefs.hidden = true; btnPerso.setAttribute('aria-expanded', 'false');
+      bandeau.removeAttribute('data-open'); basculerPrefs(false);
+    };
+    var basculerPrefs = function (ouvrir) {
+      if (ouvrir) prefs.setAttribute('data-open', ''); else prefs.removeAttribute('data-open');
+      btnPerso.setAttribute('aria-expanded', String(ouvrir));
     };
     var ouvrirPrefs = function () {
       var v = lire() || {};
       prefs.querySelector('[name="audience"]').checked = !!v.audience;
       prefs.querySelector('[name="marketing"]').checked = !!v.marketing;
-      prefs.hidden = false; btnPerso.setAttribute('aria-expanded', 'true');
-      bandeau.hidden = false;
+      basculerPrefs(true);
+      bandeau.setAttribute('data-open', '');
     };
-    if (!lire()) bandeau.hidden = false;
+    if (!lire()) bandeau.setAttribute('data-open', '');
     bandeau.addEventListener('click', function (e) {
       var action = e.target.getAttribute && e.target.getAttribute('data-cookies');
       if (action === 'accepter') enregistrer({ audience: true, marketing: true });
       else if (action === 'refuser') enregistrer({ audience: false, marketing: false });
-      else if (action === 'personnaliser') { if (prefs.hidden) ouvrirPrefs(); else { prefs.hidden = true; btnPerso.setAttribute('aria-expanded', 'false'); } }
+      else if (action === 'personnaliser') { if (prefs.hasAttribute('data-open')) basculerPrefs(false); else ouvrirPrefs(); }
       else if (action === 'enregistrer') enregistrer({ audience: prefs.querySelector('[name="audience"]').checked, marketing: prefs.querySelector('[name="marketing"]').checked });
     });
     $$('[data-cookies-ouvrir]').forEach(function (b) { b.addEventListener('click', ouvrirPrefs); });
@@ -210,7 +223,7 @@
       e.preventDefault();
       if (!verifier(form)) { var inv = form.querySelector('[aria-invalid="true"]'); if (inv) inv.focus(); return; }
       if (type === 'newsletter' && !form.reportValidity()) return;
-      if (alerte) { alerte.hidden = true; alerte.className = 'form-alert'; }
+      if (alerte) alerte.removeAttribute('data-show');
       if (bouton) { bouton.disabled = true; if (type !== 'newsletter') bouton.textContent = "Envoi en cours… (jusqu'à une minute)"; }
 
       fetch(form.action, {
@@ -232,11 +245,11 @@
         suivre(bouton && bouton.getAttribute('data-ga') || 'formulaire', { formulaire: type });
         if (type === 'newsletter') {
           form.reset();
-          if (alerte) { alerte.className = 'form-alert form-alert--ok'; alerte.textContent = res.data.message; alerte.hidden = false; }
+          if (alerte) { alerte.className = 'form-alert form-alert--ok'; alerte.textContent = res.data.message; alerte.setAttribute('data-show', ''); }
           return;
         }
         var ok = document.createElement('div');
-        ok.className = 'form-alert form-alert--ok'; ok.setAttribute('role', 'status');
+        ok.className = 'form-alert form-alert--ok'; ok.setAttribute('role', 'status'); ok.setAttribute('data-show', '');
         var fort = document.createElement('strong'); fort.textContent = 'Message bien reçu.';
         ok.appendChild(fort);
         ok.appendChild(document.createTextNode(' ' + res.data.message.replace(/^Message bien reçu\.\s*/, '')));
@@ -248,7 +261,7 @@
         alerte.innerHTML = '';
         var fort = document.createElement('strong'); fort.textContent = 'Message non envoyé.';
         alerte.appendChild(fort); alerte.appendChild(document.createTextNode(' ' + MSG.echec));
-        alerte.hidden = false;
+        alerte.setAttribute('data-show', '');
       });
     });
   });
