@@ -9,7 +9,7 @@
     <h1>{{ $art->titre_Art }}</h1>
     <p class="meta"><time datetime="{{ $art->dt_Art->toDateString() }}">{{ $art->dt_Art->translatedFormat('j F Y') }}</time>@if ($art->auteur)<span>{{ $art->auteur->pn_User }} {{ $art->auteur->nom_User }}</span>@endif</p>
 </div></div></section>
-<section class="section" style="padding-top:0"><div class="container prose" style="max-width:48rem">
+<section class="section"><div class="container prose" style="max-width:48rem">
     @foreach (preg_split("/\R{2,}/", trim($art->cont_Art)) as $para)<p>{!! nl2br(e($para)) !!}</p>@endforeach
 </div></section>
 </article>
