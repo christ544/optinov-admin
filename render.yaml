@@ -1,0 +1,7 @@
+services:
+  - type: web
+    name: optinov-admin
+    runtime: docker
+    plan: free
+    region: frankfurt
+    healthCheckPath: /up
