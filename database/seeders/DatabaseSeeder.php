@@ -87,7 +87,7 @@ class DatabaseSeeder extends Seeder
             ['cont_Tem' => 'Notre fréquentation a nettement augmenté après la campagne.', 'auteur_Tem' => 'Dr Aka', 'fonct_Tem' => 'Pharmacienne titulaire', 'dt_Tem' => '2025-08-20', 'id_Cli' => 2],
         ]);
 
-        foreach (['Demande de devis', 'Carte PROS.CARDS', 'Partenariat', 'Audit de communication', 'Autre'] as $s) {
+        foreach (['Demande de devis', 'Carte PROS.CARDS', 'Partenariat', 'Audit de communication', 'Autre', 'Question sur un service'] as $s) {
             DB::table('sujet')->insert(['lib_Sujet' => $s]);
         }
         $msgs = [

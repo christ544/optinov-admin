@@ -2,9 +2,21 @@
 
 use App\Http\Controllers\Admin;
 use App\Http\Controllers\PublicFormController;
+use App\Http\Controllers\SiteController;
+use App\Http\Controllers\SiteFormController;
 use Illuminate\Support\Facades\Route;
 
-Route::redirect('/', '/admin');
+// Site vitrine public
+Route::name('site.')->group(function () {
+    Route::get('/', [SiteController::class, 'accueil'])->name('accueil');
+    Route::get('realisations', [SiteController::class, 'realisations'])->name('realisations');
+    Route::get('realisations/{id}/{slug?}', [SiteController::class, 'realisation'])->whereNumber('id')->name('realisation');
+    Route::get('blog', [SiteController::class, 'blog'])->name('blog');
+    Route::get('blog/{id}/{slug?}', [SiteController::class, 'article'])->whereNumber('id')->name('article');
+    Route::post('formulaires/{type}', [SiteFormController::class, 'envoyer'])->middleware('throttle:10,1,formulaires')->name('formulaire');
+    Route::get('{chemin}', [SiteController::class, 'page'])
+        ->where('chemin', implode('|', array_map('preg_quote', array_keys(SiteController::PAGES))))->name('page');
+});
 
 // Formulaires du site public (contact et lettre d'information)
 Route::post('/api/contact', [PublicFormController::class, 'contact']);
