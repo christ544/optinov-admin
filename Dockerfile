@@ -5,6 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends git unzip libsq
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 WORKDIR /app
 COPY . .
+RUN mkdir -p storage/framework/views storage/framework/cache/data storage/framework/sessions storage/logs bootstrap/cache
 RUN composer install --no-dev --optimize-autoloader --no-interaction \
     && cp -n .env.example .env && php artisan key:generate --force \
     && sed -i 's/^APP_ENV=.*/APP_ENV=production/; s/^APP_DEBUG=.*/APP_DEBUG=false/' .env
