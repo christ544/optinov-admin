@@ -32,7 +32,7 @@
       <tbody>
       @foreach($derniersMessages as $m)
         <tr>
-          <td><div class="strong">{{ $m->nom_Msg }}</div><div class="sub">{{ $m->email_Msg }}</div></td>
+          <td><div class="strong">{{ $m->nom_Msg }}</div><div class="sub">{{ $m->email_Msg ?: $m->tel_Msg }}</div></td>
           <td>{{ $m->sujet->lib_Sujet }}</td>
           <td class="sub">{{ $m->dt_Msg->format('d/m/Y H:i') }}</td>
           <td>@include('admin.messages._statut', ['s' => $m->stat_Msg])</td>

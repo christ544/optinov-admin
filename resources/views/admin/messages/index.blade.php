@@ -35,7 +35,7 @@
     <div class="ch"><h2>Détail du message</h2><span style="margin-left:auto">@include('admin.messages._statut', ['s' => $selection->stat_Msg])</span></div>
     <div class="cb">
       <div class="who"><div class="avatar" style="width:44px;height:44px">{{ mb_substr($selection->nom_Msg, 0, 1) }}</div>
-        <div><div style="font-weight:650;font-size:16px;color:var(--navy)">{{ $selection->nom_Msg }}</div><div class="sub" style="color:var(--muted)">{{ $selection->email_Msg }}</div></div></div>
+        <div><div style="font-weight:650;font-size:16px;color:var(--navy)">{{ $selection->nom_Msg }}</div><div class="sub" style="color:var(--muted)">{{ $selection->email_Msg ?: $selection->tel_Msg }}</div></div></div>
       <div class="meta">
         <span>Sujet</span><b>{{ $selection->sujet->lib_Sujet }}</b>
         <span>Téléphone</span><b>{{ $selection->tel_Msg ?? '—' }}</b>
@@ -50,7 +50,7 @@
           <div class="f"><label>Responsable</label><select class="in" name="id_User"><option value="">Non attribué</option>@foreach($utilisateurs as $u)<option value="{{ $u->id_User }}" @selected($selection->id_User === $u->id_User)>{{ $u->nom_complet }}</option>@endforeach</select></div>
         </div>
         <div style="display:flex;gap:10px">
-          <a class="btn btn-dark" href="mailto:{{ $selection->email_Msg }}?subject=Re : {{ $selection->sujet->lib_Sujet }}"><x-icon name="reply" size="16"/>Répondre</a>
+          <a class="btn btn-dark" href="{{ $selection->email_Msg ? 'mailto:'.$selection->email_Msg.'?subject=Re : '.$selection->sujet->lib_Sujet : 'tel:'.preg_replace('/\s+/', '', $selection->tel_Msg) }}"><x-icon name="reply" size="16"/>Répondre</a>
           @if($selection->tel_Msg)<a class="btn btn-ghost" href="https://wa.me/{{ preg_replace('/\D/', '', $selection->tel_Msg) }}" target="_blank"><x-icon name="phone" size="16"/>WhatsApp</a>@endif
           <button class="btn btn-primary" style="margin-left:auto"><x-icon name="check" size="16"/>Mettre à jour</button>
         </div>
